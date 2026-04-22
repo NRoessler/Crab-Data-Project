@@ -1,0 +1,153 @@
+---
+title: "Deliverable 5: Final Draft"
+author: "Nicholas Roessler"
+output: html_notebook
+---
+### (1)Libraries --------------------
+```{r}
+library('tidyverse')
+library('readr')
+library('ggplot2')
+CrabData <- read.csv("Deliverable_1_Nicholas_Roessler.csv") # my Data set loaded in for usage.
+# View(CrabData) # Viewed for ease of personal access.
+```
+
+### (2)Summary --------------------
+The Project at outset attempted to answer the question of "Do female crabs outperform their peers of male and indeterminate sex and by what scale" through data analysis of related variables grouped by measurements of lengths and weights the relationship appeared proven. However when further explored by the related variables of Shucked Weight and Shell Weight or Length and Diameter, respectively, the original assumption was disproven, of female crabs possessing a higher level of performance across variables in comparison to the other categories of sex male and indeterminate.
+
+The Project's attempt to answer it's question was flawed now in retrospect and has failed to confirm the original theory and may have disproven this theory of female crab's out-performance in comparison to the other categories of sex, male and indeterminate. By the fault of apparent outliers in the dataset the original theory was created in support of flawed data yet still within the two graphs of *"Crab Weight Units Grouped by Sex"*, and *"Crab Length Units Grouped by Sex"* six of the seven categories show an out-performance of female crabs in comparison to male crabs and especially indeterminate crabs though a majority of these differences in comparison to male crabs is negligible.
+
+
+### (3)Purpose --------------------
+The goal for this project is to pursue a theory that from this data set of crabs, ones known to be female will outperform those known to be male or those categorized as indeterminate. This data set should provide the evidence answer the question of by what scale do female crab outperform their male and indeterminate peers, by what categories of measurements do female crabs scale highest and lowest in in comparison to their male and indeterminate peers. The goal for this project is to determine if crabs known to be female scale above male and indeterminate crabs within this data set, by what scale they do or do not outperform their peers of different assigned sex, and by what categories do female crabs scale highest and lowest in comparison to their peers of different assigned sex.
+
+### (4)Data --------------------
+This Dataset consists majorly of measurements concerning physical details about crabs, each crab is it's own observation, also included are an estimate of age and determined sex. Below is each variable and explanation of itself and its units:
+
+- **Sex**: the recorded sex/gender of the observation(crab), **categorical**
+- **Length**: The recorded length of the crab in feet, **numerical**
+- **Diameter**: The recorded diameter of the crab in feet, **numerical**
+- **Height**: The recorded height of the crab in feet, **numerical**
+- **Weight**: The recorded full weight of the crab in ounces, **numerical**
+- **Shucked weight**: The weight of the crab without its shell in ounces, **numerical**
+- **Viscera weight**: The weight of the abdominal organs/viscera of the crab in ounces, **numerical**
+- **Shell weight**: The weight of the crab's shell without the crab in ounces, **numerical**
+- **Age**: The age of the crab in months, **numerical**
+
+The data within this dataset(CrabData) was clean prior its download, no values of cells with NA or NULL, nor any incomplete cases as seen in the below code. No observations needed to be removed or modified, and the variables are most simple to understand given the knowledge of the terminology of words such as "shucked" or "viscera" and the use of the origin of the [data](https://www.kaggle.com/datasets/sidhus/crab-age-prediction/data).
+```{r}
+sum(is.na(CrabData)) + sum(!complete.cases(CrabData))
+```
+For specific cases later in this analysis pivot_longer() was used to create local data sets for ease of use in their own specific visualizations, such as removing categorical values and leaving behind only units associated with weight pivoted into a different form easier or simpler to manipulate into visualizations.
+
+### (5)Exploratory Data Analysis --------------------
+
+```{r}
+CrabDataWeightsLong <- CrabData %>%
+  pivot_longer(cols = -c(Age, Sex, Height, Diameter, Length), names_to = "Different Weights", values_to = "Weight(oz)")
+
+ggplot(CrabDataWeightsLong, aes(`Different Weights`,`Weight(oz)`, fill = Sex)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Crab Weight Units Grouped by Sex"
+  ) +
+  theme_linedraw() +
+  theme(
+    plot.title = element_text(face = "bold", color = "black", hjust = 0.5),
+    panel.background = element_rect(fill = "gray"),
+    plot.background = element_rect(fill = "azure"),
+    axis.text = element_text(color = "black"),
+    axis.title = element_text(color = "black"),
+    legend.background = element_rect(fill = "azure"),
+    legend.key = element_rect(fill = "black")
+  )
+# ------------------------------------------------------------------------------
+CrabDataLengthsLong <- CrabData %>%
+  pivot_longer(cols = -c(Age, Sex, Shell.Weight, Shucked.Weight, Viscera.Weight, Weight), names_to = "Different Lengths", values_to = "Length(ft)")
+
+ggplot(CrabDataLengthsLong, aes(`Different Lengths`,`Length(ft)`, fill = Sex)) +
+  geom_col(position = "dodge") +
+  labs(
+    title = "Crab Length Units Grouped by Sex"
+  ) +
+  theme_linedraw() +
+  theme(
+    plot.title = element_text(face = "bold", color = "black", hjust = 0.5),
+    panel.background = element_rect(fill = "gray"),
+    plot.background = element_rect(fill = "azure"),
+    axis.text = element_text(color = "black"),
+    axis.title = element_text(color = "black"),
+    legend.background = element_rect(fill = "azure"),
+    legend.key = element_rect(fill = "black")
+  )
+# ------------------------------------------------------------------------------
+ggplot(CrabData, aes(Shell.Weight, Shucked.Weight)) +
+  geom_bin_2d(binwidth = 2, position = "identity") +
+  scale_fill_gradient(low = "salmon", high = "blue") +
+  geom_smooth(method = "lm", se = FALSE, color = "darkblue", linewidth = 1) +
+  facet_wrap(~Sex) +
+  labs(
+    title = "Crab Shell Weight and Shucked Weight with Line of Best Fit Grouped by Sex",
+    y = "Shell Weight(oz)",
+    x = "Shucked Weight(oz)"
+  ) +
+  theme_linedraw() +
+  theme(
+    plot.title = element_text(face = "bold", color = "black", hjust = 0.5),
+    panel.background = element_rect(fill = "gray"),
+    plot.background = element_rect(fill = "azure"),
+    axis.text = element_text(color = "black"),
+    axis.title = element_text(color = "black"),
+    legend.background = element_rect(fill = "azure"),
+    legend.key = element_rect(fill = "black")
+  )
+# ------------------------------------------------------------------------------
+ggplot(CrabData, aes(x=Diameter, y=Length, color = Sex)) +
+  geom_point() +
+  facet_wrap(~Sex) +
+  geom_smooth(se = FALSE, color = "darkblue", linewidth = 1) +
+  labs(
+    title = "Crab Diameter and Length with Line of Best Fit Grouped by Sex",
+    y = "Length(ft)",
+    x = "Diamter(ft)"
+  ) +
+  theme(
+    plot.title = element_text(face = "bold", color = "black", hjust = 0.5),
+    panel.background = element_rect(fill = "gray"),
+    plot.background = element_rect(fill = "azure"),
+    axis.text = element_text(color = "black"),
+    axis.title = element_text(color = "black"),
+    legend.background = element_rect(fill = "azure"),
+    legend.key = element_rect(fill = "black")
+  )
+# ------------------------------------------------------------------------------
+ggplot(CrabData, aes(x=Age)) +
+  geom_histogram(binwidth = 1, fill = "salmon", color = "black") +
+  labs(
+    title = "Frequency of Age within CrabData",
+    y = "Frequency",
+    x = "Age(months)"
+  ) +
+  theme(
+    plot.title = element_text(face = "bold", color = "black", hjust = 0.5),
+    panel.background = element_rect(fill = "gray"),
+    plot.background = element_rect(fill = "azure"),
+    axis.text = element_text(color = "black"),
+    axis.title = element_text(color = "black"),
+    legend.background = element_rect(fill = "azure"),
+    legend.key = element_rect(fill = "black")
+  )
+```
+
+### (6)Results --------------------
+The Method of analysis for this project was to look across similarly related variables and group or facet_wrap() by sex in order to pursue the main question surrounding the difference in performance by sex, looking to find if identified female crabs outperformed their peers of male or indeterminate sex crabs. Across the following graphs: *"Crab Shell Weight and Shucked Weight with Line of Best Fit Grouped by Sex"* and *"Crab Diameter and Length with Line of Best Fit Grouped by Sex"*, there was no noticeable increased measure of performance, in shell weight, shucked weight, diameter, or length across the two aforementioned graphs. Both Male and Female crabs appeared to preform around the same measure across the four previously mentioned categories, though crabs in the indeterminate category have a noticeably smaller measure in both graphs, possessing overall lower maximum values of shell weight, shucked weight, diameter, and length.
+
+In contrast to the prior graphs of *"Crab Shell Weight and Shucked Weight with Line of Best Fit Grouped by Sex"* and *"Crab Diameter and Length with Line of Best Fit Grouped by Sex"* the apparent performance of crabs in the graphs of *"Crab Weight Units Grouped by Sex"* and *"Crab Length Units Grouped by Sex"* shows a noticeable distance between female crabs and their peers of male or indeterminate sex crabs. The largest of such distances comes from Height as measured in the bar graph: *"Crab Length Units Grouped by Sex"* with female crabs showing a near doubled height value to male crabs and more so for indeterminate crabs, this trend continues along the other units of this graph and the other graph *"Crab Weight Units Grouped by Sex"* to a lesser degree. with the exception of Viscera.Weight every measurement across the two graphs demonstrates the aforementioned trend with female crabs higher than either of their peers of male or indeterminate sex crabs. This relationship may need further study to rule out outliers skewing data or otherwise.
+
+### (7)Conclusion --------------------
+The Results of this project are unfortunately inconclusive at current potentially due to the methods used for analysis. The original question this Project attempted to answer of "to what scale do female crabs outperform their peers of male or indeterminate sex crabs." remains either unanswered or proven an incorrect assumption to attempt to prove. The analysis has found that by the units of Shell Weight, Shucked Weight, Diameter, and Length the categories of sex assigned to the crabs within the data set of male and female show negligible differences but the other categories within the graphs of *"Crab Weight Units Grouped by Sex"*, and *"Crab Length Units Grouped by Sex"* do show varied levels of difference between the performance of female crabs above their peers of male or indeterminate sex crabs. This project may be limited by apparent outliers within the dataset of a non-negligible impact on the original outset.
+
+
+### (8)References --------------------
+-["R for Data Science" by Garrett Grolemund and Hadley Wickham](https://r4ds.hadley.nz/)
+-["Kaggle - Crab Age Prediction"](https://www.kaggle.com/datasets/sidhus/crab-age-prediction/data)
